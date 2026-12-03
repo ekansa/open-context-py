@@ -146,26 +146,28 @@
                         </b-tbody>
                     </b-table-simple>
                     <b-row class="range-explain">
-                        <b-col class="text-left" style="padding:12px;">
-                            <h6 id="vector-caveats">Notes and Limitations</h6>
-                            <p>
-                                <small>
-                                    These search options may approximate the meaning of your request.
-                                    These results are <strong>NOT an output of generative AI</strong>. Instead, Open Context used a 
-                                    <a href="{{ LANGUAGE_MODEL_URL }}" title="Link to model documentation" target="_blank">small language model</a>
-                                    to compare patterns of words in your query with patterns of explanatory text (written by the human editors at Open Context) and 
-                                    author-contributed metadata. The explanatory text and metadata that most closely (according to
-                                    the small model) approximates your query are presented here.
-                                </small>
-                            <p>
-                                <small>
-                                    Open Context hosts the small language model locally. While less capable than large commercial "AI" models, 
-                                    the small model used here better protects user-privacy and is more financially, 
-                                    environmentally, and socially sustainable. Unfortunately, this small model
-                                    lacks specific training in archaeological and related topics, so some search options presented here
-                                    may be mistaken and not relevant to your interests. 
-                                </small>
-                            </p>
+                        <b-col class="text-left">
+                            <b-container fluid>
+                                <h6 id="vector-caveats">Notes and Limitations</h6>
+                                <p>
+                                    <small>
+                                        These search options may approximate the meaning of your request.
+                                        These results are <strong>NOT an output of generative AI</strong>. Instead, Open Context used a 
+                                        <a href="{{ LANGUAGE_MODEL_URL }}" title="Link to model documentation" target="_blank">small language model</a>
+                                        to compare patterns of words in your query with patterns of explanatory text (written by the human editors at Open Context) and 
+                                        author-contributed metadata. The explanatory text and metadata that most closely (according to
+                                        the small model) approximates your query are presented here.
+                                    </small>
+                                <p>
+                                    <small>
+                                        Open Context hosts the small language model locally. While less capable than large commercial "AI" models, 
+                                        the small model used here better protects user-privacy and is more financially, 
+                                        environmentally, and socially sustainable. Unfortunately, this small model
+                                        lacks specific training in archaeological and related topics, so some search options presented here
+                                        may be mistaken and not relevant to your interests. 
+                                    </small>
+                                </p>
+                            </b-container>
                         </b-col>
                     </b-row>
                     
