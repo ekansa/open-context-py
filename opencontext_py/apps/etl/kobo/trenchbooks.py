@@ -1,4 +1,5 @@
 
+import copy
 import uuid as GenUUID
 import numpy as np
 import pandas as pd
@@ -431,6 +432,40 @@ def make_small_find_links_df(df_sub, subjects_df, dfs):
     return df_sf
 
 
+def add_main_trench_book_people(df_all_links):
+    """Adds links of people to the main trenchbook entities"""
+    year_main_trenchbooks = pc_configs.MAIN_TRENCH_BOOKS.get(pc_configs.DEFAULT_IMPORT_YEAR, {})
+    main_tbs = [(tup[0], tup[1],) for _, tup in year_main_trenchbooks.items()]
+    new_rows = []
+    tb_main_people_uuids = []
+    for main_tb_label, main_tb_uuid in main_tbs:
+        tb_main_index = (
+            (df_all_links[pc_configs.LINK_RELATION_TYPE_COL] == 'Is Part of')
+            & (df_all_links['object_uuid'] == main_tb_uuid)
+        )
+        tb_part_uuids = df_all_links[tb_main_index]['subject_uuid'].unique().tolist()
+        sup_index = (
+            (df_all_links[pc_configs.LINK_RELATION_TYPE_COL] == 'Supervised by')
+            & (df_all_links['subject_uuid'].isin(tb_part_uuids))
+        )
+        for _, row in df_all_links[sup_index].iterrows():
+            person_label = row['object_label']
+            person_uuid = row['object_uuid']
+            tb_main_people_uuid = f'{main_tb_uuid}__{person_uuid}'
+            if tb_main_people_uuid in tb_main_people_uuids:
+                continue
+            tb_main_people_uuids.append(tb_main_people_uuid)
+            new_row = copy.deepcopy(row)
+            new_row['subject_label'] = main_tb_label
+            new_row['subject_uuid'] = main_tb_uuid
+            new_rows.append(new_row)
+    df_tb_main = pd.DataFrame(data=new_rows)
+    df_all_links_new = pd.concat([df_all_links, df_tb_main])
+    df_all_links = df_all_links_new.copy()
+    df_all_links.drop_duplicates(subset=['subject_uuid', pc_configs.LINK_RELATION_TYPE_COL, 'object_uuid'], inplace=True)
+    return df_all_links
+
+
 def prep_links_df(
     dfs,
     subjects_df,
@@ -463,6 +498,8 @@ def prep_links_df(
     if df_super is not None:
         df_list.append(df_super)
     df_all_links = pd.concat(df_list)
+    # Add supervisors to the main trench book entities
+    df_all_links = add_main_trench_book_people(df_all_links)
     if links_csv_path:
         df_all_links.to_csv(links_csv_path, index=False)
     return df_all_links
@@ -475,6 +512,7 @@ def add_main_trench_books(df_f):
     df_tb_m = make_main_trench_books_df(trench_id_list)
     df_f = pd.concat([df_f, df_tb_m])
     return df_f
+
 
 def add_tb_json_entries(df_f, json_path=pc_configs.KOBO_TB_JSON_PATH):
     """Adds the Entry Text data to the attributes"""

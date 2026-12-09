@@ -56,6 +56,7 @@ def get_or_create_manifest_obj(
     """Gets or creates a manifest entity after reconciliation"""
     num_matching = 0
     if item_uuid:
+        item_uuid = item_uuid.strip()
         man_obj = AllManifest.objects.filter(
             uuid=item_uuid
         ).first()
@@ -203,7 +204,7 @@ def load_subjects_parent_child_cols_df(
         print(f'No data to import columns {str(parent_child_col_tup)}')
         return subjects_df
     child_result_col = child_label_col.replace('_name', '_import')
-    subjects_df[child_result_col] = np.nan
+    subjects_df[child_result_col] = False
     grp_cols = list(parent_child_col_tup)
     df_g = subjects_df[indx][grp_cols].groupby(grp_cols, as_index=False).first()
     df_g.reset_index(drop=True, inplace=True)
@@ -719,11 +720,11 @@ def make_link_assertions_from_link_csv(source_id, links_csv_path):
             print('-'*50)
             continue
         subject_obj, man_uuid_dict = get_manifest_obj_from_dict_or_db(
-            uuid=str(row['subject_uuid']),
+            uuid=str(row['subject_uuid']).strip(),
             man_uuid_dict=man_uuid_dict
         )
         object_obj, man_uuid_dict = get_manifest_obj_from_dict_or_db(
-            uuid=str(row['object_uuid']),
+            uuid=str(row['object_uuid']).strip(),
             man_uuid_dict=man_uuid_dict
         )
         predicate_obj, man_uuid_dict = get_manifest_obj_from_dict_or_db(
@@ -762,6 +763,7 @@ def fix_trench_book_main_links():
     tb_to_page_link_pred = AllManifest.objects.get(uuid='bd384f1f-fb29-4a9d-7aca-d8f6b4af0af9')
     page_to_tb_link_pred = AllManifest.objects.get(uuid='0bb889f9-54dd-4f70-5b63-f5d82425f0db')
     for unit_uuid in trench_df['uuid'].unique().tolist():
+        unit_uuid = unit_uuid.strip()
         unit_obj = AllManifest.objects.filter(uuid=unit_uuid).first()
         if not unit_obj:
             continue
@@ -861,6 +863,7 @@ def add_persons():
     df = pd.read_csv(pc_configs.PEOPLE_CSV_PATH)
     for _, row in df.iterrows():
         uuid = row['uuid']
+        uuid = uuid.strip()
         man_obj = AllManifest.objects.filter(
             uuid=uuid,
             item_type='persons',

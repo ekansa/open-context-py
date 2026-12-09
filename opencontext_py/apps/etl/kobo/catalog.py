@@ -489,6 +489,8 @@ def prep_attributes_df(
     df_f = update_uuids_for_db_uuids(df_f, subjects_df)
     # Make sure everything has a uuid.
     df_f = utilities.not_null_subject_uuid(df_f)
+    # replace the record types
+    df_f = utilities.update_record_type(df_f)
     if attrib_csv_path:
         df_f.to_csv(attrib_csv_path, index=False)
     dfs[sheet_name] = df_f

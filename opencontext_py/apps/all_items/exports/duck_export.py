@@ -3,7 +3,6 @@ import json
 import os
 
 import duckdb
-from duckdb.typing import *
 
 from django.conf import settings
 
@@ -31,6 +30,7 @@ OC_RAW_TABLES = [
     ('oc_all_resources'),
     ('oc_all_identifiers'),
     ('oc_all_spacetime'),
+    ('oc_all_manifest_cached_spacetime'),
 ]
 
 DB_CON = duckdb_con.create_duck_db_postgres_connection()

@@ -33,6 +33,8 @@ importlib.reload(media)
 _ = media.prepare_media_links_df()
 
 from opencontext_py.apps.etl.kobo import all_etl
+all_etl.no_load_extract_transform_kobo_data()
+all_etl.db_update_only()
 
 # Just do the preparation to load data, gives chance for manual edits
 all_etl.no_load_extract_transform_kobo_data()
@@ -48,6 +50,7 @@ configs = [('catalog',
   '/home/ekansa/pc-data-2025/oc-import/catalog-attribs.csv'),
 ]
 db_updates.load_general_subjects_attributes(configs=configs)
+
 
 """
 

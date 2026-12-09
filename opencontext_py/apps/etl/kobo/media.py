@@ -154,10 +154,11 @@ REL_COLS = [
 
 
 OBJECT_RELATED_ID_CONFIGS = {
-    2026: {
-        'VdM20155088': ('VdM20155088', 'e637e8a2-d43e-43b4-922a-e85c6125d7dc',),
-
-    },
+    2026: [
+        # (object_related_id, object_label, object_uuid, )
+        ('VdM20155088', 'VdM20155088', 'e637e8a2-d43e-43b4-922a-e85c6125d7dc',),
+        ('VdM20165159', 'VdM 20165159', '9a22f50d-afcc-44c8-b987-e3cb506d99d6',),
+    ],
 }
 
 
@@ -1069,6 +1070,26 @@ def fill_in_object_uuids_that_match(df_all_links):
     return df_all_links
 
 
+def fill_in_missing_via_config(df_all_links):
+    """Fills in missing catalog links via a config"""
+    config = OBJECT_RELATED_ID_CONFIGS.get(pc_configs.DEFAULT_IMPORT_YEAR)
+    if not config:
+        return df_all_links
+    for object_related_id, object_label, object_uuid in config:
+        act_index = (
+            (df_all_links['object_related_id'] == object_related_id)
+            & ~df_all_links['object_uuid'].str.contains('-')
+        )
+        if df_all_links[act_index].empty:
+            # we couldn't find a match with an object_uuid, so continue
+            continue
+        df_all_links.loc[act_index, 'object_uuid'] = object_uuid
+        df_all_links.loc[act_index, 'object_label'] = object_label
+        df_all_links.loc[act_index, 'object_uuid_source'] = 'media-config'
+    return df_all_links
+
+
+
 def fill_in_missing_catalog_links(df_all_links):
     """Fills in links to catalog objects based on the media label if missing object relations"""
     if df_all_links is None:
@@ -1122,6 +1143,7 @@ def fill_in_missing_catalog_links(df_all_links):
         # print(f'Media item {subject_label} [{subject_uuid}] links with {object_label} [{object_uuid}] based on media label')
     # Now do one last fill in.
     df_all_links = fill_in_object_uuids_that_match(df_all_links)
+    df_all_links = fill_in_missing_via_config(df_all_links)
     return df_all_links
 
 
