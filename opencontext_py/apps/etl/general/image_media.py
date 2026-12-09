@@ -26,10 +26,10 @@ importlib.reload(imm)
 
 imm.OK_HUGE_IMAGES = True
 df = imm.inventory_make_oc_files(
-    orig_media_dir_path='/home/ekansa/oc-data/madaba/field-k-photosheets-field-photos-raw',
-    media_inventory_csv_path='/home/ekansa/oc-data/madaba/hashes-field-k-files.csv',
-    oc_media_root_dir='/home/ekansa/oc-data/madaba/field-k-photosheets-field-photos',
-    media_base_url='https://storage.googleapis.com/opencontext-media/umayri-madaba-plains-project',
+    orig_media_dir_path='/home/ekansa/oc-data/cilicia/media-raw',
+    media_inventory_csv_path='/home/ekansa/oc-data/cilicia/hashes-cilicia-media-files.csv',
+    oc_media_root_dir='/home/ekansa/oc-data/cilicia/media',
+    media_base_url='https://storage.googleapis.com/opencontext-media/cilicia-survey',
     skip_duplicate_hash=True,
 )
 
@@ -220,7 +220,9 @@ def get_image_obj(src_file, new_file):
         im = Image.open(src_file)
         im.LOAD_TRUNCATED_IMAGES = True
     except:
+        print('-'*50)
         print('Cannot use as image: ' + src_file)
+        print('-'*50)
         im = None
     if im is None:
         return None, None
@@ -456,7 +458,7 @@ def make_opencontext_file_versions(
     for col in ['MEDIA_URL_full', 'MEDIA_URL_preview', 'MEDIA_URL_thumbs']:
         if col in df_media.columns:
             continue
-        df_media[col] = np.nan
+        df_media[col] = ''
     files_indx = (
         df_media['path'].notnull() & df_media['new_filename'].notnull()
     )
