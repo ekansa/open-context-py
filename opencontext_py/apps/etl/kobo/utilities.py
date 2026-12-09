@@ -1109,3 +1109,16 @@ def get_all_json_results(json_dirpath=pc_configs.KOBO_JSON_DATA_PATH):
         print(f'Read json_data from: {json_file}')
         all_results += json_data.get('results', [])
     return all_results
+
+
+def update_record_type(df_f):
+    if not 'Record Type' in df_f.columns:
+        return df_f
+    find_replaces = [
+        ('Small_Find', '24-small-find',),
+        ('Supplemental_Find', '24-supplemental-find',),
+    ]
+    for f, r in find_replaces:
+        act_index = df_f['Record Type'] == f
+        df_f.loc[act_index, 'Record Type'] = r
+    return df_f
