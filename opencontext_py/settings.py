@@ -517,9 +517,10 @@ else:
     ADMIN_MEDIA_PREFIX = '/static/admin/'
     STATIC_URL = '/static/'
     STATIC_ROOT = get_secret('STATIC_ROOT')
-    STATICFILES_DIRS = (
-        normpath(join(BASE_DIR, 'static')),
-    )
+    if False:
+        STATICFILES_DIRS = (
+            normpath(join(BASE_DIR, 'static')),
+        )
     STATIC_EXPORTS_ROOT = STATIC_ROOT + '/exports/'
     STATIC_IMPORTS_ROOT = STATIC_ROOT + '/imports/'
 
