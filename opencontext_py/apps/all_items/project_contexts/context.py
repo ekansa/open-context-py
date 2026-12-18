@@ -2,6 +2,7 @@ import logging
 
 import numpy as np
 import pandas as pd
+import pickle
 
 from django.conf import settings
 from django.core.cache import caches
@@ -277,7 +278,12 @@ def get_project_context_df_from_cache(project_id):
     """
     cache = caches['redis_context']
     cache_key = make_project_context_cache_key(project_id)
-    return cache.get(cache_key)
+    if not cache.get(cache_key):
+        return None
+    # Pandas dataframes can no longer get directly cached, they need to be
+    # pickled first.
+    df = pickle.loads(cache.get(cache_key))
+    return df
 
 
 def clear_project_context_df_from_cache(project_id):
@@ -301,14 +307,19 @@ def get_cache_project_context_df(project_id, use_cache=True, reset_cache=False):
     df = None
     cache_key = make_project_context_cache_key(project_id)
     if not reset_cache:
-        df = cache.get(cache_key)
+        if not cache.get(cache_key):
+            df = None
+        else:
+            # Pandas dataframes can no longer get directly cached, they need to be
+            # pickled first.
+            df = pickle.loads(cache.get(cache_key))
 
     if df is not None:
         return df
 
     df = db_make_project_context_df(project_id)
     try:
-        cache.set(cache_key, df, timeout=DEFAULT_TIMEOUT)
+        cache.set(cache_key, pickle.dumps(df), timeout=DEFAULT_TIMEOUT)
     except:
         logger.info(f'Cache failure with: {cache_key}')
     return df

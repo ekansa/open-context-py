@@ -1,5 +1,6 @@
 import logging
 import pandas as pd
+import pickle
 
 from django.conf import settings
 from django.core.cache import caches
@@ -76,6 +77,12 @@ def make_cache_df_of_solr_facets(
     df = None
     if not reset_cache:
         df = cache.get(cache_key)
+        if not cache.get(cache_key):
+            df = None
+        else:
+            # Pandas dataframes can no longer get directly cached, they need to be
+            # pickled first.
+            df = pickle.loads(cache.get(cache_key))
     if df is not None:
         # We have a result from the cache, so return it.
         print(f'Solr facets dataframe from cache {cache_key}')
@@ -83,7 +90,9 @@ def make_cache_df_of_solr_facets(
     # Do the hard work of computing the result from scratch
     df = make_df_of_solr_facets(solr_json, path_keys_list=path_keys_list)
     try:
-        cache.set(cache_key, df, timeout=FACET_DF_CACHE_TIMEOUT)
+        # Pandas dataframes can no longer get directly cached, they need to be
+        # pickled first.
+        cache.set(cache_key, pickle.dumps(df), timeout=FACET_DF_CACHE_TIMEOUT)
     except:
         pass
     return df

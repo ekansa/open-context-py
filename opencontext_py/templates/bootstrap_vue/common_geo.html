@@ -2598,6 +2598,7 @@ var vc_common_map = Vue.component(
             set_map_tos_consent();
             this.map_tos_ok = true;
             this.fetch_geojson();
+            this.$emit('consent_map_tos', true);
         },
         update_map_setup: function(){
             if(!this.map_tos_ok){
