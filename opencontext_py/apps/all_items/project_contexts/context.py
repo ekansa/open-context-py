@@ -319,6 +319,8 @@ def get_cache_project_context_df(project_id, use_cache=True, reset_cache=False):
 
     df = db_make_project_context_df(project_id)
     try:
+        # Pandas dataframes can no longer get directly cached, they need to be
+        # pickled first.
         cache.set(cache_key, pickle.dumps(df), timeout=DEFAULT_TIMEOUT)
     except:
         logger.info(f'Cache failure with: {cache_key}')
