@@ -43,6 +43,7 @@
                         v-bind:filtered_fulltext="filtered_fulltext"
                         v-bind:enable_vector_search="enable_vector_search"
                         @set_frontend_state_obj="set_frontend_state_obj($event)"
+                        @consent_map_tos="consent_map_tos"
                     >
                     </all-search-tabs>
 
@@ -80,16 +81,28 @@
                                 v-bind:base_search_url="result.id"
                             ></filter-search-typeahead>
 
-                            <facets-sort
-                                v-bind:frontend_state_obj="frontend_state_obj"
-                                v-bind:result_count="geo_json_record_layer_count"
-                                v-bind:result_id="result.id"
-                            ></facets-sort>
 
-                            <all-facets
-                                v-bind:facets_group_dtype_id="'main_facets'"
-                                v-bind:facets_dtypes_groups_opts="facets_cat_dtypes_groups_opts"
-                                v-bind:frontend_state_obj="frontend_state_obj"></all-facets>
+                            <div v-if="map_tos_ok">
+
+                                <facets-sort
+                                    v-bind:frontend_state_obj="frontend_state_obj"
+                                    v-bind:result_count="geo_json_record_layer_count"
+                                    v-bind:result_id="result.id"
+                                ></facets-sort>
+
+                                <all-facets
+                                    v-bind:facets_group_dtype_id="'main_facets'"
+                                    v-bind:facets_dtypes_groups_opts="facets_cat_dtypes_groups_opts"
+                                    v-bind:frontend_state_obj="frontend_state_obj"></all-facets>
+                        
+                            </div>
+                            <div v-else style="margin-top:36px;">
+                                <b-alert show variant="info">
+                                    To use faceted search features, (and your software agents) you must agree to Open Context's <a href="../../about/terms" target="_blank">terms of service</a>, <a href="../../about/fair-care" target="_blank">FAIR and CARE</a> practices, and <a href="../../about/intellectual-property" target="_blank">intellectual property</a> policies.
+                                    <br/>
+                                    Click the <strong>"I agree — Enable maps"</strong> button to enable faceted search.
+                                </b-alert>
+                            </div>
                         </b-overlay>
                     </div>
                 </div>
@@ -153,6 +166,7 @@
             exporter_ok: null,
             record_sets: null,
             filtered_fulltext: null,
+            map_tos_ok: get_map_tos_consent(),
         },
         created(){
             this.fetch_oc_api();
@@ -299,6 +313,9 @@
             show_exporter_modal: function (){
                 this.$bvModal.show('exporter-modal');
             },
+            consent_map_tos: function(){
+                this.map_tos_ok = true;
+            }
         },
         computed: {
             grouped_filters: function () {

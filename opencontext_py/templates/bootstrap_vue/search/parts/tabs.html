@@ -107,6 +107,7 @@
                 v-bind:geojson_record_layers="geojson_record_layers"
                 v-bind:result_count_human="result_count_human"
                 @set_frontend_state_obj="set_frontend_state_obj($event)"
+                @consent_map_tos="consent_map_tos"
                 ></common_map>
             </div>
             <div v-if="(result_count > 0) && result_off_world && !result_raw_features">
@@ -269,6 +270,7 @@ var vc_all_search_tabs = Vue.component(
           show_item_records_tooltip: false,
           tooltip_timeout: null,
           filtered_fulltext: null,
+          map_tos_ok: get_map_tos_consent(),
         };
       },
       mounted(){
@@ -544,6 +546,10 @@ var vc_all_search_tabs = Vue.component(
               this.tooltip_timeout = null;
             }, 5000);
           });
+        },
+        consent_map_tos: function(){
+          this.map_tos_ok = true;
+          this.$emit('consent_map_tos', true);
         },
       },
       components: {
